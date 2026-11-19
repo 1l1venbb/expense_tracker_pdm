@@ -8,7 +8,7 @@ import {
 } from 'react';
 
 import type { Transaction, PendingTransaction } from './model/Transaction';
-import { createTransaction, getTransactions } from './services/transactionAPI';
+import { createTransaction, getTransactions, updateTransaction } from './services/transactionAPI';
 import { useAuth } from '../auth/AuthProvider';
 import { useNetworkStatus } from '../shared/useNetworkStatus';
 
@@ -79,6 +79,7 @@ interface TransactionContextValue {
     setSearch: (search: string) => void;
     setTypeFilter: (type: TypeFilter) => void;
     addExpense: (expense: Omit<Transaction, 'id' | 'type'>) => Promise<{ synced: boolean }>;
+    updateExpense: (id: number, transaction: Omit<Transaction, 'id' | 'userId'>) => Promise<void>;
 }
 
 const TransactionContext = createContext<TransactionContextValue | undefined>(undefined);
@@ -219,12 +220,17 @@ export function TransactionProvider({ children }: { children: ReactNode }) {
         return { synced: false };
     };
 
+    const updateExpense = async (id: number, transaction: Omit<Transaction, 'id' | 'userId'>) => {
+        await updateTransaction(id, transaction);
+        await fetchPage();
+    };
+
     return (
         <TransactionContext.Provider
             value={{
                 transactions, pendingTransactions, loading, error, online, wsConnected,
                 page, totalPages, search, typeFilter,
-                setPage, setSearch, setTypeFilter, addExpense
+                setPage, setSearch, setTypeFilter, addExpense, updateExpense
             }}
         >
             {children}

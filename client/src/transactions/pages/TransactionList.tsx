@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
     IonContent,
@@ -7,6 +8,8 @@ import {
     IonList,
     IonPage,
     IonSpinner,
+    IonThumbnail,
+    IonImg,
     IonTitle,
     IonToolbar,
     IonBadge,
@@ -14,7 +17,8 @@ import {
     IonButtons,
     IonSearchbar,
     IonSegment,
-    IonSegmentButton
+    IonSegmentButton,
+    createAnimation
 } from '@ionic/react';
 
 import { useTransactions, type TypeFilter } from '../TransactionProvider';
@@ -28,6 +32,18 @@ const TransactionList: React.FC = () => {
     const { user, logout } = useAuth();
     const location = useLocation();
     const offlineSaved = Boolean((location.state as { offlineSaved?: boolean } | null)?.offlineSaved);
+    const listRef = useRef<HTMLIonListElement>(null);
+
+    // Fade/slide the list in each time a new set of transactions is shown.
+    useEffect(() => {
+        if (!listRef.current || loading) return;
+        createAnimation()
+            .addElement(listRef.current)
+            .duration(250)
+            .fromTo('opacity', '0', '1')
+            .fromTo('transform', 'translateY(8px)', 'translateY(0)')
+            .play();
+    }, [transactions, pendingTransactions, loading]);
 
     return (
         <IonPage>
@@ -97,9 +113,14 @@ const TransactionList: React.FC = () => {
                 ) : transactions.length === 0 && pendingTransactions.length === 0 ? (
                     <p className="ion-padding">No transactions found.</p>
                 ) : (
-                    <IonList>
+                    <IonList ref={listRef}>
                         {pendingTransactions.map(transaction => (
                             <IonItem key={transaction.id}>
+                                {transaction.photo && (
+                                    <IonThumbnail slot="start">
+                                        <IonImg src={transaction.photo} />
+                                    </IonThumbnail>
+                                )}
                                 <IonLabel>
                                     <h2>{transaction.title}</h2>
                                     <p>{transaction.category} · {transaction.date}</p>
@@ -121,6 +142,11 @@ const TransactionList: React.FC = () => {
                                 routerLink={`/transactions/${transaction.id}`}
                                 routerDirection="forward"
                             >
+                                {transaction.photo && (
+                                    <IonThumbnail slot="start">
+                                        <IonImg src={transaction.photo} />
+                                    </IonThumbnail>
+                                )}
                                 <IonLabel>
                                     <h2>{transaction.title}</h2>
                                     <p>

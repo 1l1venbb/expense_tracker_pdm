@@ -8,6 +8,9 @@ export interface Transaction {
     description: string;
     isRecurring: boolean;
     type: 'income' | 'expense';
+    photo: string | null;
+    latitude: number | null;
+    longitude: number | null;
 }
 
 // A transaction created while offline (or while the server was unreachable),

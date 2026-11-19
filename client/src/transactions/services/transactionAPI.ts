@@ -54,3 +54,8 @@ export const getTransaction = async (id: number): Promise<Transaction> => {
     const response = await api.get<Transaction>(`/transactions/${id}`);
     return response.data;
 };
+
+export const updateTransaction = async (id: number, transaction: Omit<Transaction, 'id'>): Promise<Transaction> => {
+    const response = await api.put<Transaction>(`/transactions/${id}`, transaction);
+    return response.data;
+};

@@ -51,30 +51,31 @@ describe('Add expense', () => {
 
     it('validates required fields before saving', () => {
         renderForm();
-        fireEvent.submit(screen.getByRole('form', { name: 'Add expense' }));
+        fireEvent.submit(screen.getByRole('form', { name: 'Expense form' }));
         expect(screen.getByRole('alert').textContent).toContain('amount greater than zero');
         expect(addExpense).not.toHaveBeenCalled();
     });
 
     it('saves a numeric amount and trimmed fields, then returns to the list', async () => {
-        addExpense.mockResolvedValue(undefined);
+        addExpense.mockResolvedValue({ synced: true });
         const { container } = renderForm();
         await fillForm(container);
-        fireEvent.submit(screen.getByRole('form', { name: 'Add expense' }));
+        fireEvent.submit(screen.getByRole('form', { name: 'Expense form' }));
         await screen.findByText('Transaction list');
         expect(addExpense).toHaveBeenCalledWith({
             title: 'Lunch', amount: 25.5, category: 'Food', date: '2026-10-23',
-            description: '', isRecurring: false
+            description: '', isRecurring: false,
+            photo: null, latitude: null, longitude: null
         });
     });
 
     it('keeps the form available for retry after a failed save', async () => {
-        addExpense.mockRejectedValueOnce(new Error('Network error')).mockResolvedValueOnce(undefined);
+        addExpense.mockRejectedValueOnce(new Error('Network error')).mockResolvedValueOnce({ synced: true });
         const { container } = renderForm();
         await fillForm(container);
-        fireEvent.submit(screen.getByRole('form', { name: 'Add expense' }));
+        fireEvent.submit(screen.getByRole('form', { name: 'Expense form' }));
         await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Could not save'));
-        fireEvent.submit(screen.getByRole('form', { name: 'Add expense' }));
+        fireEvent.submit(screen.getByRole('form', { name: 'Expense form' }));
         await screen.findByText('Transaction list');
         expect(addExpense).toHaveBeenCalledTimes(2);
     });
