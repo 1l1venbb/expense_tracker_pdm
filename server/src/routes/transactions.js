@@ -69,7 +69,8 @@ router.get('/:id', (req, res) => {
 router.post('/', (req, res) => {
     const {
         title, amount, category, date,
-        description, isRecurring, type
+        description, isRecurring, type,
+        photo, latitude, longitude
     } = req.body;
 
     if (
@@ -79,7 +80,10 @@ router.post('/', (req, res) => {
         typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
         typeof isRecurring !== 'boolean' ||
         !['income', 'expense'].includes(type) ||
-        (description !== undefined && typeof description !== 'string')
+        (description !== undefined && typeof description !== 'string') ||
+        (photo !== undefined && photo !== null && typeof photo !== 'string') ||
+        (latitude !== undefined && latitude !== null && typeof latitude !== 'number') ||
+        (longitude !== undefined && longitude !== null && typeof longitude !== 'number')
     ) {
         return res.status(400).json({
             message: 'Invalid transaction data'
@@ -88,8 +92,8 @@ router.post('/', (req, res) => {
 
     const result = db.prepare(`
         INSERT INTO transactions
-        (userId, title, amount, category, date, description, isRecurring, type)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        (userId, title, amount, category, date, description, isRecurring, type, photo, latitude, longitude)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
         req.userId,
         title,
@@ -98,7 +102,10 @@ router.post('/', (req, res) => {
         date,
         description ?? '',
         Number(isRecurring),
-        type
+        type,
+        photo ?? null,
+        latitude ?? null,
+        longitude ?? null
     );
 
     const transaction = {
@@ -106,7 +113,10 @@ router.post('/', (req, res) => {
         userId: req.userId,
         title, amount, category, date,
         description: description ?? '',
-        isRecurring, type
+        isRecurring, type,
+        photo: photo ?? null,
+        latitude: latitude ?? null,
+        longitude: longitude ?? null
     };
 
     req.app.locals.broadcast(req.userId, {
@@ -148,7 +158,10 @@ router.put('/:id', (req, res) => {
         typeof updated.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(updated.date) ||
         typeof updated.isRecurring !== 'boolean' ||
         !['income', 'expense'].includes(updated.type) ||
-        typeof updated.description !== 'string'
+        typeof updated.description !== 'string' ||
+        (updated.photo !== null && typeof updated.photo !== 'string') ||
+        (updated.latitude !== null && typeof updated.latitude !== 'number') ||
+        (updated.longitude !== null && typeof updated.longitude !== 'number')
     ) {
         return res.status(400).json({
             message: 'Invalid transaction data'
@@ -158,7 +171,8 @@ router.put('/:id', (req, res) => {
     db.prepare(`
         UPDATE transactions
         SET title = ?, amount = ?, category = ?, date = ?,
-            description = ?, isRecurring = ?, type = ?
+            description = ?, isRecurring = ?, type = ?,
+            photo = ?, latitude = ?, longitude = ?
         WHERE id = ? AND userId = ?
     `).run(
         updated.title,
@@ -168,6 +182,9 @@ router.put('/:id', (req, res) => {
         updated.description,
         Number(updated.isRecurring),
         updated.type,
+        updated.photo,
+        updated.latitude,
+        updated.longitude,
         updated.id,
         req.userId
     );

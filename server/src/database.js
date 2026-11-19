@@ -24,8 +24,20 @@ db.exec(`
         description TEXT,
         isRecurring INTEGER NOT NULL DEFAULT 0,
         type TEXT NOT NULL,
+        photo TEXT,
+        latitude REAL,
+        longitude REAL,
         FOREIGN KEY (userId) REFERENCES users(id)
     )
 `);
+
+// Add columns that didn't exist in earlier versions of this table.
+const existingColumns = db.prepare('PRAGMA table_info(transactions)').all().map(c => c.name);
+for (const column of ['photo TEXT', 'latitude REAL', 'longitude REAL']) {
+    const name = column.split(' ')[0];
+    if (!existingColumns.includes(name)) {
+        db.exec(`ALTER TABLE transactions ADD COLUMN ${column}`);
+    }
+}
 
 module.exports = db;
