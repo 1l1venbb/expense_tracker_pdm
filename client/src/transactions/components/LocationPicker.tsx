@@ -51,9 +51,10 @@ const LocationPicker: React.FC<LocationPickerProps> = ({ latitude, longitude, on
 
         // The map can be mounted before its container has settled to full
         // size (e.g. during an Ionic page transition); re-measure once.
-        setTimeout(() => map.invalidateSize(), 300);
+        const resizeTimeout = setTimeout(() => map.invalidateSize(), 300);
 
         return () => {
+            clearTimeout(resizeTimeout);
             map.remove();
             mapInstance.current = null;
             markerInstance.current = null;

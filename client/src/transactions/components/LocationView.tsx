@@ -21,9 +21,12 @@ const LocationView: React.FC<LocationViewProps> = ({ latitude, longitude }) => {
         }).addTo(map);
         L.marker([latitude, longitude]).addTo(map);
 
-        setTimeout(() => map.invalidateSize(), 300);
+        const resizeTimeout = setTimeout(() => map.invalidateSize(), 300);
 
-        return () => { map.remove(); };
+        return () => {
+            clearTimeout(resizeTimeout);
+            map.remove();
+        };
     }, [latitude, longitude]);
 
     return <div ref={mapRef} style={{ height: 200 }} />;
